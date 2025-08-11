@@ -1,0 +1,480 @@
+
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Check-in / Check-out Dispositivi</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      margin: 0;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fff;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 30px auto;
+      background: #1e2533;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    }
+    h1 {
+      font-size: 26px;
+      margin-bottom: 6px;
+      color: #3b82f6;
+    }
+    p.lead {
+      color: #94a3b8;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: #2a3244;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      box-shadow: inset 0 0 15px rgba(0,0,0,0.2);
+    }
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 6px;
+      font-weight: 500;
+      color: #60a5fa;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      font-size: 14px;
+      background: #121823;
+      color: #fff;
+    }
+    .col {
+      flex: 1;
+      min-width: 220px;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    button {
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: none;
+      font-size: 14px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.2s ease;
+    }
+    button.primary {
+      background: #3b82f6;
+      color: #fff;
+    }
+    button.primary:hover {
+      background: #2563eb;
+    }
+    button.secondary {
+      background: #ef4444;
+      color: #fff;
+    }
+    button.secondary:hover {
+      background: #dc2626;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+      background: #1a202d;
+      color: #fff;
+    }
+    th, td {
+      padding: 8px;
+      border-bottom: 1px solid #333;
+      text-align: left;
+    }
+    th {
+      background: #141924;
+      font-weight: 600;
+      color: #60a5fa;
+    }
+    .status-in {
+      color: #22c55e;
+      font-weight: 600;
+    }
+    .status-done {
+      color: #aaa;
+    }
+    .muted {
+      color: #bbb;
+      font-size: 13px;
+    }
+    .filters {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    @media (max-width:720px) {
+      .row {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Check-in / Check-out dispositivi</h1>
+    <p class="lead">Inserisci il tuo codice ITwhs e il codice di verifica per completare l'operazione.</p>
+
+    <div class="card">
+      <form id="form">
+        <div class="row">
+          <div class="col">
+            <label>Codice utente</label>
+            <input id="userCode" type="text" autocomplete="off" placeholder="ITwhs..." />
+          </div>
+        </div>
+        <div class="row" style="margin-top: 16px;">
+          <div class="col">
+            <label>Codice verifica</label>
+            <input id="verifyCode" type="password" autocomplete="off" />
+          </div>
+        </div>
+        <div class="actions" style="margin-top: 20px; justify-content: center;">
+          <button id="btnCheckIn" type="button" class="primary">Check-in</button>
+          <button id="btnCheckOut" type="button" class="secondary">Check-out</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 8px 0;font-size:18px;color:#60a5fa">Sessioni attive</h2>
+      <div id="activeList" class="muted">Nessuna sessione attiva</div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 8px 0;font-size:18px;color:#60a5fa">Registro utenti</h2>
+      <div class="filters" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-bottom: 16px;">
+        <div style="background: #141924; padding: 12px; border-radius: 8px;">
+          <label style="font-size: 12px; color: #94a3b8; margin-bottom: 8px; display: block;">👤 UTENTI</label>
+          <input id="filterUser" type="text" placeholder="Cerca per codice utente..." style="padding: 8px; font-size: 13px; border: 1px solid #333; border-radius: 4px;" />
+        </div>
+        <div style="background: #141924; padding: 12px; border-radius: 8px;">
+          <label style="font-size: 12px; color: #94a3b8; margin-bottom: 8px; display: block;">📊 STATO</label>
+          <select id="filterStatus" style="padding: 8px; font-size: 13px; border: 1px solid #333; border-radius: 4px;">
+            <option value="">Tutti gli stati</option>
+            <option value="in corso">In corso</option>
+            <option value="completato">Completato</option>
+          </select>
+        </div>
+        <div style="background: #141924; padding: 12px; border-radius: 8px;">
+          <label style="font-size: 12px; color: #94a3b8; margin-bottom: 8px; display: block;">📅 DATA E ORA</label>
+          <input id="filterDate" type="text" placeholder="gg/mm/aaaa" style="padding: 8px; font-size: 13px; border: 1px solid #333; border-radius: 4px; margin-bottom: 8px;" />
+          <select id="filterTime" style="padding: 8px; font-size: 13px; border: 1px solid #333; border-radius: 4px;">
+            <option value="">Tutte le ore</option>
+            <option value="morning">Mattina (06:00-12:00)</option>
+            <option value="afternoon">Pomeriggio (12:00-18:00)</option>
+            <option value="evening">Sera (18:00-24:00)</option>
+            <option value="night">Notte (00:00-06:00)</option>
+          </select>
+        </div>
+      </div>
+      <table id="userTable">
+        <thead>
+          <tr>
+            <th>Utente</th>
+            <th>Check-in</th>
+            <th>Check-out</th>
+            <th>Durata</th>
+            <th>Stato</th>
+          </tr>
+        </thead>
+        <tbody id="userTableBody">
+          <tr>
+            <td colspan="5" class="muted">Nessun dato disponibile</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // Load data from localStorage or use sample data
+    function loadSessions() {
+      const saved = localStorage.getItem('deviceSessions');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        // Convert date strings back to Date objects
+        return parsed.map(session => ({
+          ...session,
+          checkIn: new Date(session.checkIn),
+          checkOut: session.checkOut ? new Date(session.checkOut) : null
+        }));
+      }
+      
+      // Default sample data
+      return [
+        {
+          id: 1,
+          userCode: 'ITwhsDemo001',
+          checkIn: new Date('2024-01-15T09:30:00'),
+          checkOut: new Date('2024-01-15T17:45:00'),
+          status: 'completato'
+        },
+        {
+          id: 2,
+          userCode: 'ITwhsDemo002',
+          checkIn: new Date('2024-01-15T10:15:00'),
+          checkOut: null,
+          status: 'in corso'
+        },
+        {
+          id: 3,
+          userCode: 'ITwhsDemo003',
+          checkIn: new Date('2024-01-14T08:45:00'),
+          checkOut: new Date('2024-01-14T16:30:00'),
+          status: 'completato'
+        }
+      ];
+    }
+
+    function saveSessions() {
+      localStorage.setItem('deviceSessions', JSON.stringify(sessions));
+    }
+
+    let sessions = loadSessions();
+    let activeSessions = sessions.filter(s => s.status === 'in corso');
+
+    function formatTime(date) {
+      if (!date) return '-';
+      return date.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function formatDate(date) {
+      if (!date) return '-';
+      return date.toLocaleDateString('it-IT');
+    }
+
+    function calculateDuration(checkIn, checkOut) {
+      if (!checkOut) return '-';
+      const diff = checkOut - checkIn;
+      const hours = Math.floor(diff / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      return `${hours}h ${minutes}m`;
+    }
+
+    function updateActiveList() {
+      const activeList = document.getElementById('activeList');
+      if (activeSessions.length === 0) {
+        activeList.innerHTML = '<div class="muted">Nessuna sessione attiva</div>';
+      } else {
+        activeList.innerHTML = activeSessions.map(session => 
+          `<div style="margin-bottom: 8px;">
+            <strong>${session.userCode}</strong> - Check-in: ${formatTime(session.checkIn)} (${formatDate(session.checkIn)})
+          </div>`
+        ).join('');
+      }
+    }
+
+    function filterSessions() {
+      const userFilter = document.getElementById('filterUser').value.toLowerCase();
+      const statusFilter = document.getElementById('filterStatus').value;
+      const dateFilter = document.getElementById('filterDate').value.trim();
+      const timeFilter = document.getElementById('filterTime').value;
+      
+      let filtered = sessions.filter(session => {
+        const matchesUser = session.userCode.toLowerCase().includes(userFilter);
+        const matchesStatus = !statusFilter || session.status === statusFilter;
+        
+        let matchesDate = true;
+        if (dateFilter) {
+          // Parse date in format gg/mm/aaaa
+          const datePattern = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
+          const match = dateFilter.match(datePattern);
+          
+          if (match) {
+            const day = parseInt(match[1]);
+            const month = parseInt(match[2]) - 1; // JavaScript months are 0-based
+            const year = parseInt(match[3]);
+            
+            const searchDate = new Date(year, month, day);
+            const sessionDate = session.checkIn;
+            
+            // Compare only the date part (ignore time)
+            matchesDate = sessionDate.getDate() === searchDate.getDate() &&
+                         sessionDate.getMonth() === searchDate.getMonth() &&
+                         sessionDate.getFullYear() === searchDate.getFullYear();
+          } else {
+            // If format is invalid, don't match anything
+            matchesDate = false;
+          }
+        }
+        
+        let matchesTime = true;
+        if (timeFilter) {
+          const sessionHour = session.checkIn.getHours();
+          
+          switch (timeFilter) {
+            case 'morning':
+              matchesTime = sessionHour >= 6 && sessionHour < 12;
+              break;
+            case 'afternoon':
+              matchesTime = sessionHour >= 12 && sessionHour < 18;
+              break;
+            case 'evening':
+              matchesTime = sessionHour >= 18 && sessionHour < 24;
+              break;
+            case 'night':
+              matchesTime = sessionHour >= 0 && sessionHour < 6;
+              break;
+          }
+        }
+        
+        return matchesUser && matchesStatus && matchesDate && matchesTime;
+      });
+      
+      updateTable(filtered);
+    }
+
+    function updateTable(sessionsToShow = sessions) {
+      const tbody = document.getElementById('userTableBody');
+      
+      if (sessionsToShow.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="muted">Nessun dato disponibile</td></tr>';
+        return;
+      }
+      
+      tbody.innerHTML = sessionsToShow.map(session => `
+        <tr>
+          <td><strong>${session.userCode}</strong></td>
+          <td>${formatTime(session.checkIn)} - ${formatDate(session.checkIn)}</td>
+          <td>${session.checkOut ? formatTime(session.checkOut) + ' - ' + formatDate(session.checkOut) : '-'}</td>
+          <td>${calculateDuration(session.checkIn, session.checkOut)}</td>
+          <td class="${session.status === 'in corso' ? 'status-in' : 'status-done'}">
+            ${session.status === 'in corso' ? 'In corso' : 'Completato'}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function performCheckIn() {
+      const userCode = document.getElementById('userCode').value.trim();
+      const verifyCode = document.getElementById('verifyCode').value.trim();
+      
+      if (!userCode || !verifyCode) {
+        alert('Inserisci sia il codice utente che il codice di verifica');
+        return;
+      }
+      
+      // Validate user code format
+      if (!userCode.startsWith('ITwhs')) {
+        alert('Il codice utente deve iniziare con "ITwhs"');
+        return;
+      }
+      
+      // Validate verification code
+      if (verifyCode !== 'Approva') {
+        alert('Il codice di verifica deve essere "Approva"');
+        return;
+      }
+      
+      // Check if user already has an active session
+      const existingSession = sessions.find(s => s.userCode === userCode && s.status === 'in corso');
+      if (existingSession) {
+        alert('Utente già in sessione attiva');
+        return;
+      }
+      
+      // Create new session
+      const newSession = {
+        id: sessions.length + 1,
+        userCode: userCode,
+        checkIn: new Date(),
+        checkOut: null,
+        status: 'in corso'
+      };
+      
+      sessions.push(newSession);
+      activeSessions = sessions.filter(s => s.status === 'in corso');
+      saveSessions(); // Save to localStorage
+      
+      // Clear form
+      document.getElementById('userCode').value = '';
+      document.getElementById('verifyCode').value = '';
+      
+      // Update displays
+      updateActiveList();
+      filterSessions();
+      
+      alert(`Check-in completato per ${userCode}`);
+    }
+
+    function performCheckOut() {
+      const userCode = document.getElementById('userCode').value.trim();
+      const verifyCode = document.getElementById('verifyCode').value.trim();
+      
+      if (!userCode || !verifyCode) {
+        alert('Inserisci sia il codice utente che il codice di verifica');
+        return;
+      }
+      
+      // Validate user code format
+      if (!userCode.startsWith('ITwhs')) {
+        alert('Il codice utente deve iniziare con "ITwhs"');
+        return;
+      }
+      
+      // Validate verification code
+      if (verifyCode !== 'Approva') {
+        alert('Il codice di verifica deve essere "Approva"');
+        return;
+      }
+      
+      // Find active session
+      const activeSession = sessions.find(s => s.userCode === userCode && s.status === 'in corso');
+      if (!activeSession) {
+        alert('Nessuna sessione attiva trovata per questo utente');
+        return;
+      }
+      
+      // Complete the session
+      activeSession.checkOut = new Date();
+      activeSession.status = 'completato';
+      activeSessions = sessions.filter(s => s.status === 'in corso');
+      saveSessions(); // Save to localStorage
+      
+      // Clear form
+      document.getElementById('userCode').value = '';
+      document.getElementById('verifyCode').value = '';
+      
+      // Update displays
+      updateActiveList();
+      filterSessions();
+      
+      alert(`Check-out completato per ${userCode}`);
+    }
+
+    // Event listeners
+    document.getElementById('btnCheckIn').addEventListener('click', performCheckIn);
+    document.getElementById('btnCheckOut').addEventListener('click', performCheckOut);
+    document.getElementById('filterUser').addEventListener('input', filterSessions);
+    document.getElementById('filterStatus').addEventListener('change', filterSessions);
+    document.getElementById('filterDate').addEventListener('input', filterSessions);
+    document.getElementById('filterTime').addEventListener('change', filterSessions);
+
+    // Initialize the display
+    updateActiveList();
+    updateTable();
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96d726e0448aee68',t:'MTc1NDkwOTIxNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
